@@ -76,6 +76,8 @@ Grok STT(經 OpenRouter、上游版本未定)**不能取代 Scribe**:吵雜條�
 可本機化的 Qwen3-ASR 1.7B −0.11、Whisper turbo −0.21、Qwen3-ASR 0.6B −0.28、Nemotron 崩潰。
 **經 OpenRouter 的 Scribe 開不了詞表**;Gemini 3.5 Transcribe 有空輸出與重複迴圈(一格 $0.26),要設輸出上限。
 [`results/openrouter-arms.md`](results/openrouter-arms.md)、`results/stt-matrix.md` §6d。
+**12-08 補:Cohere Transcribe 2(開權重)**——2B 晶晶體 **0.848 ≈ Breeze 0.845**(第一個打平的開權重模型),Nano 0.709;
+純中文 Breeze 仍略好;全簡體輸出、不支援詞表。`results/openrouter-arms.md` §4c。
 
 **10-05:場景包改成「外部 LLM 產 md、管理頁匯入」**——關鍵字產包漏了酒款「万穂」與行業術語「日本酒度」,
 原因在產包 prompt(照寺社觀光寫、不收一般語)。現在 `/admin` 可以複製一份 prompt(`app/public/vocab-prompt.md`)

@@ -54,6 +54,8 @@ MODELS = {
     "ORasm35": ("openrouter", "assemblyai/universal-3-5-pro"),
     "ORasm36": ("openrouter", "assemblyai/universal-3-6-pro"),
     "XDgrok": ("xai", "grok-voice-transcribe-2.0"),  # §11:直連 xAI,明確指定 2.0
+    "ORcoh2": ("openrouter", "cohere/transcribe-2"),  # §12(2026-12-08)
+    "ORcohN": ("openrouter", "cohere/transcribe-2-nano"),
 }
 EXP1_ARMS = ["ORgrok", "ORscribe", "GDtrans", "XDgrok"]
 FUSE_XAI_USD = 1.0
@@ -62,7 +64,8 @@ GEMINI_LANG = {"zh": "cmn-Hans-CN", "ja": "ja-JP"}
 OR_PRICE_HR = {"x-ai/grok-stt-1.0": .10, "elevenlabs/scribe-v2": .11, "qwen/qwen3-asr-1.7b": .027, "qwen/qwen3-asr-0.6b": .012,
                "microsoft/mai-transcribe-2": .10, "openai/whisper-large-v3-turbo": .012,
                "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b": .012, "openai/gpt-transcribe": .27,
-               "meta/muse-voice-transcribe-1.0": .18, "assemblyai/universal-3-5-pro": .30, "assemblyai/universal-3-6-pro": .30}
+               "meta/muse-voice-transcribe-1.0": .18, "assemblyai/universal-3-5-pro": .30, "assemblyai/universal-3-6-pro": .30,
+               "cohere/transcribe-2": .09, "cohere/transcribe-2-nano": .03}
 
 
 def wav_seconds(p: Path) -> float:
@@ -99,6 +102,15 @@ def jobs() -> list[dict]:
             out.append({"exp": "exp5_zhwin", "arm": f"Z{arm}_zh", "base": arm, "lang": "zh", "kt": False,
                         "seg": seg, "cond": cond, "wav": ROOT / f"exp5/corpus/zh_windows/{stem}.wav",
                         "out": ROOT / f"exp5/results/raw_zh/Z{arm}_zh/{stem}.json"})
+    # §12.3 橋接(2026-12-08):重建的 exp5 音檔(來源重新編碼,sha256 與 manifest 不同)上重跑 Scribe 經 OR,與舊音檔上的同設定比
+    for seg in ("T1", "T2", "T3"):
+        for cond in ("M0", "M3"):
+            out.append({"exp": "exp5_bridge", "arm": "ORscribe_zh_rb", "base": "ORscribe", "lang": "zh", "kt": False, "seg": seg, "cond": cond,
+                        "wav": ROOT / f"exp5/corpus/conditions/{seg}__{cond}.wav", "out": ROOT / f"exp5/results/raw/ORscribe_zh_rb/{seg}__{cond}.json"})
+    for stem in man:
+        seg, cond = stem.split("_", 1)
+        out.append({"exp": "exp5_bridge", "arm": "ZORscribe_zh_rb", "base": "ORscribe", "lang": "zh", "kt": False, "seg": seg, "cond": cond,
+                    "wav": ROOT / f"exp5/corpus/zh_windows/{stem}.wav", "out": ROOT / f"exp5/results/raw_zh/ZORscribe_zh_rb/{stem}.json"})
     return out
 
 

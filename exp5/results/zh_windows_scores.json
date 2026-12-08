@@ -1287,6 +1287,118 @@
    "cer": 0.3483,
    "cer_nopunct": 0.3483,
    "len_ratio": 1.135
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_30s",
+   "cer": 0.2178,
+   "cer_nopunct": 0.1188,
+   "len_ratio": 1.158
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_135s",
+   "cer": 0.1,
+   "cer_nopunct": 0.05,
+   "len_ratio": 1.087
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_155s",
+   "cer": 0.1961,
+   "cer_nopunct": 0.1078,
+   "len_ratio": 1.167
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_175s",
+   "cer": 0.268,
+   "cer_nopunct": 0.1753,
+   "len_ratio": 1.206
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_220s",
+   "cer": 0.859,
+   "cer_nopunct": 0.641,
+   "len_ratio": 1.744
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T2_275s",
+   "cer": 0.2283,
+   "cer_nopunct": 0.087,
+   "len_ratio": 1.174
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T3_155s",
+   "cer": 0.4082,
+   "cer_nopunct": 0.2755,
+   "len_ratio": 1.204
+  },
+  {
+   "arm": "ZORcoh2_zh",
+   "window": "T3_200s",
+   "cer": 0.4045,
+   "cer_nopunct": 0.3258,
+   "len_ratio": 1.281
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_30s",
+   "cer": 0.2376,
+   "cer_nopunct": 0.1287,
+   "len_ratio": 1.168
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_135s",
+   "cer": 0.1,
+   "cer_nopunct": 0.0375,
+   "len_ratio": 1.087
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_155s",
+   "cer": 0.2059,
+   "cer_nopunct": 0.1176,
+   "len_ratio": 1.176
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_175s",
+   "cer": 0.2577,
+   "cer_nopunct": 0.1753,
+   "len_ratio": 1.196
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_220s",
+   "cer": 0.9103,
+   "cer_nopunct": 0.6667,
+   "len_ratio": 1.756
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T2_275s",
+   "cer": 0.1522,
+   "cer_nopunct": 0.0652,
+   "len_ratio": 1.109
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T3_155s",
+   "cer": 0.4898,
+   "cer_nopunct": 0.3469,
+   "len_ratio": 1.184
+  },
+  {
+   "arm": "ZORcohN_zh",
+   "window": "T3_200s",
+   "cer": 0.4157,
+   "cer_nopunct": 0.3371,
+   "len_ratio": 1.281
   }
  ],
  "summary": {
@@ -1473,6 +1585,22 @@
    "cer_max": 0.5385,
    "cer_nopunct_mean": 0.1926,
    "len_ratio_mean": 1.152
+  },
+  "ZORcoh2_zh": {
+   "label": "Cohere Transcribe 2(2B)",
+   "n": 8,
+   "cer_mean": 0.3352,
+   "cer_max": 0.859,
+   "cer_nopunct_mean": 0.2227,
+   "len_ratio_mean": 1.253
+  },
+  "ZORcohN_zh": {
+   "label": "Cohere Transcribe 2 Nano",
+   "n": 8,
+   "cer_mean": 0.3461,
+   "cer_max": 0.9103,
+   "cer_nopunct_mean": 0.2344,
+   "len_ratio_mean": 1.245
   }
  }
 }

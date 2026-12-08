@@ -405,4 +405,38 @@ Whisper turbo −0.209 [−0.245, −0.130]、Qwen3-ASR 0.6B −0.282 [−0.370,
 
 ### 12.6 偏離紀錄
 
-(執行時填)
+1. **§12.3 的前提是錯的 → 橋接沒跑**:重建後比對 `exp5/corpus/audio_manifest.json`,**12 個條件檔(M0–M3)sha256 全部相符**,
+   8 個純中文視窗也 8/8 相符。切片 sha256 不同只是 WAV 標頭(ffmpeg 版本字串 `Lavf63.1.102`、ID3 標籤),音訊樣本完全相同。
+   所有 arm 吃的都是條件檔 → **Cohere 與既有 arm(含 Breeze)是同一份音訊**,可以直接配對比較(含 CI)。橋接 arm 因此不跑(省 $0.06),
+   橋接 job 留在 runner 裡(`--exp exp5_bridge`)但沒有執行
+2. **官方樣本第一次比錯對象**:Nano 先拿 2B repo 的官方輸出比(CER 0.06~0.22),發現後改用 Nano 自己 repo 的 `tests/samples.json` → 8/8 CER 0.0。
+   判讀在改正後才做。轉寫原文在 `results/raw/_v16_cohere_baseline.json`,比對欄位只留改正後的值(錯的那次只記在這裡)
+3. **OpenRouter key 額度**:第一次嘗試時 key 的總上限 $10 已用滿(403;本帳本只記 ≈ $2.1,其餘不在本帳本)。使用者調到 $20 後才開跑,
+   任何 Cohere 呼叫都在 §12 commit 之後
+4. **exp1(日文)沒重建**:那支下載腳本的 User-Agent 含聯絡 email,被本環境的隱私規則擋下,本輪不量日文(§12.4 已預寫)
+
+### 12.7 結果(2026-12-08,OpenRouter $0.127,40 + 8 次呼叫全成功)
+
+**官方樣本基準線**:2B 與 Nano 經 OpenRouter 的輸出與 Cohere 官方輸出**逐字相同**(中文 2 + 日文 2,CER 0.0 × 8)→ 託管版本與官方一致。
+
+**晶晶體(exp5 術語召回,同一份音訊配對,3 段群 bootstrap)**:
+
+| arm | M0 | M3 | 全部 | TER |
+|---|---|---|---|---|
+| Scribe v2 經 OR(`ORscribe_zh`) | 0.949 | 0.911 | 0.930 | 0.149 |
+| **Cohere Transcribe 2(`ORcoh2_zh`)** | 0.861 | **0.835** | **0.848** | **0.144** |
+| Breeze ASR 25(`Xbrz_auto`) | 0.880 | 0.810 | 0.845 | — |
+| Cohere Transcribe 2 Nano(`ORcohN_zh`) | 0.741 | 0.677 | 0.709 | 0.189 |
+
+- 2B − Breeze:+0.003 [−0.056, +0.074](M3 +0.025 [−0.037, +0.111])→ **量不出差別**
+- 2B − Scribe:−0.082 [−0.130, −0.019] → 確定輸
+- Nano − Breeze:−0.136 [−0.241, +0.037];Nano − Scribe:−0.222 [−0.315, −0.056]
+- `_auto` 與 `_zh` 差 ≤ 0.013
+
+**純中文(20 秒視窗 × 8,去標點 CER)**:2B **0.223**、Nano **0.234**;Breeze 0.198、Scribe 經 OR 0.206。
+2B 對 Breeze 逐窗 1 勝 6 負、Nano 0 勝 7 負(平均差 +0.025 / +0.037)。
+
+**字形**:2B 與 Nano 輸出**全簡體**(4 組合計繁體 0 字),verbatim 模式保留「呃 / 嗯」(每組約 125~135 個)。
+
+細節與並列表:`results/openrouter-arms.md` §4c;數字出處 `results/openrouter_gates.json` 的 `cohere_vs`、`matrix`,
+`exp5/results/zh_windows_scores.json`。

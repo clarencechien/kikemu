@@ -1,0 +1,166 @@
+{
+ "note": "handoff-v16 §12.2 官方樣本基準線;樣本與官方輸出來自 CohereLabs/cohere-transcribe-2.0 tests/samples.json",
+ "total_usd": 0.0023251008,
+ "rows": [
+  {
+   "sample": "cmn_hans_cn-1759__row_000709",
+   "model": "cohere/transcribe-2",
+   "request": {
+    "model": "cohere/transcribe-2",
+    "language": "zh",
+    "input_audio": {
+     "format": "wav",
+     "file": "cmn_hans_cn-1759__row_000709.wav"
+    }
+   },
+   "transcript": "29岁的玛拉·巴拉斯·巴拉曼尼森在俄亥俄州辛辛那提市以北约15英里的郊区布鲁埃斯被发现。他被找到时身穿T恤衫和内裤,躺在路边的地上,看上去服用了大量药物。",
+   "official_output": "29岁的玛拉·巴拉斯·巴拉曼尼森在俄亥俄州辛辛那提市以北约15英里的郊区布鲁埃斯被发现。他被找到时身穿T恤衫和内裤,躺在路边的地上,看上去服用了大量药物。",
+   "reference": "29 岁 的 malar balasubramanian 医 生 在 俄 亥 俄 州 辛 辛 那 提 市 以 北 约 15 英 里 的 郊 区 布 鲁 艾 施 被 发 现 她 被 找 到 时 身 穿 t 恤 衫 和 内 裤 躺 在 路 边 的 地 上 看 上 去 服 用 了 大 量 药 物",
+   "usd": 0.0006255,
+   "latency_s": 1.4,
+   "cer_vs_reference": 0.2063,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0 tests/samples.json"
+  },
+  {
+   "sample": "cmn_hans_cn-1759__row_000709",
+   "model": "cohere/transcribe-2-nano",
+   "request": {
+    "model": "cohere/transcribe-2-nano",
+    "language": "zh",
+    "input_audio": {
+     "format": "wav",
+     "file": "cmn_hans_cn-1759__row_000709.wav"
+    }
+   },
+   "transcript": "二十九岁的Mala Ballasbah-Lamanian医生在俄亥俄州辛辛纳提市以北约15英里的郊区布鲁艾斯被发现,他被找到时身穿T恤衫和内裤,躺在路边的地上,看上去服用了大量药物。",
+   "official_output": "二十九岁的Mala Ballasbah-Lamanian医生在俄亥俄州辛辛纳提市以北约15英里的郊区布鲁艾斯被发现。他被找到时身穿T恤衫和内裤,躺在路边的地上,看上去服用了大量药物。",
+   "reference": "29 岁 的 malar balasubramanian 医 生 在 俄 亥 俄 州 辛 辛 那 提 市 以 北 约 15 英 里 的 郊 区 布 鲁 艾 施 被 发 现 她 被 找 到 时 身 穿 t 恤 衫 和 内 裤 躺 在 路 边 的 地 上 看 上 去 服 用 了 大 量 药 物",
+   "usd": 0.0002084166,
+   "latency_s": 1.32,
+   "cer_vs_reference": 0.1429,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0-nano tests/samples.json"
+  },
+  {
+   "sample": "cmn_hans_cn-1972__row_000562",
+   "model": "cohere/transcribe-2",
+   "request": {
+    "model": "cohere/transcribe-2",
+    "language": "zh",
+    "input_audio": {
+     "format": "wav",
+     "file": "cmn_hans_cn-1972__row_000562.wav"
+    }
+   },
+   "transcript": "很多人认为它们并非恐龙,因为它们有羽毛,会飞。",
+   "official_output": "很多人认为它们并非恐龙,因为它们有羽毛,会飞。",
+   "reference": "很 多 人 认 为 它 们 并 非 恐 龙 因 为 它 们 有 羽 毛 会 飞",
+   "usd": 0.00025,
+   "latency_s": 0.82,
+   "cer_vs_reference": 0.0,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0 tests/samples.json"
+  },
+  {
+   "sample": "cmn_hans_cn-1972__row_000562",
+   "model": "cohere/transcribe-2-nano",
+   "request": {
+    "model": "cohere/transcribe-2-nano",
+    "language": "zh",
+    "input_audio": {
+     "format": "wav",
+     "file": "cmn_hans_cn-1972__row_000562.wav"
+    }
+   },
+   "transcript": "很多人认为他们并非恐龙因为他们有羽毛会飞。",
+   "official_output": "很多人认为他们并非恐龙因为他们有羽毛会飞。",
+   "reference": "很 多 人 认 为 它 们 并 非 恐 龙 因 为 它 们 有 羽 毛 会 飞",
+   "usd": 8.33e-05,
+   "latency_s": 0.52,
+   "cer_vs_reference": 0.1,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0-nano tests/samples.json"
+  },
+  {
+   "sample": "ja_jp-1744__row_000641",
+   "model": "cohere/transcribe-2",
+   "request": {
+    "model": "cohere/transcribe-2",
+    "language": "ja",
+    "input_audio": {
+     "format": "wav",
+     "file": "ja_jp-1744__row_000641.wav"
+    }
+   },
+   "transcript": "ロスビー数が小さいほど、磁気判定に関して星の活性が低下するわけです。",
+   "official_output": "ロスビー数が小さいほど、磁気判定に関して星の活性が低下するわけです。",
+   "reference": "ロスビー数が小さいほど磁気反転に関して星の活性が低下するわけです",
+   "usd": 0.0002505,
+   "latency_s": 0.86,
+   "cer_vs_reference": 0.0625,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0 tests/samples.json"
+  },
+  {
+   "sample": "ja_jp-1744__row_000641",
+   "model": "cohere/transcribe-2-nano",
+   "request": {
+    "model": "cohere/transcribe-2-nano",
+    "language": "ja",
+    "input_audio": {
+     "format": "wav",
+     "file": "ja_jp-1744__row_000641.wav"
+    }
+   },
+   "transcript": "ロスB数が小さいほど、磁気判定に関して星の活性が低下するわけです。",
+   "official_output": "ロスB数が小さいほど、磁気判定に関して星の活性が低下するわけです。",
+   "reference": "ロスビー数が小さいほど磁気反転に関して星の活性が低下するわけです",
+   "usd": 8.34666e-05,
+   "latency_s": 1.01,
+   "cer_vs_reference": 0.125,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0-nano tests/samples.json"
+  },
+  {
+   "sample": "ja_jp-1961__row_000592",
+   "model": "cohere/transcribe-2",
+   "request": {
+    "model": "cohere/transcribe-2",
+    "language": "ja",
+    "input_audio": {
+     "format": "wav",
+     "file": "ja_jp-1961__row_000592.wav"
+    }
+   },
+   "transcript": "社会化の重要性を示すために用いられる最も一般的な方法の1つは、育児放棄、不運、または故意の虐待によって成長過程で大人によって社会への適応が阻まれた子供たちの数少ない不幸な事例を取り上げることです。",
+   "official_output": "社会化の重要性を示すために用いられる最も一般的な方法の1つは、育児放棄、不運、または故意の虐待によって成長過程で大人によって社会への適応が阻まれた子供たちの数少ない不幸な事例を取り上げることです。",
+   "reference": "社会化の重要性を示すために用いられる最も一般的な方法の1つは 育児放棄 不運 または故意の虐待によって 成長過程で大人によって社会への適応が阻まれた子供たちの数少ない不幸な事例を取りあげることです",
+   "usd": 0.000618,
+   "latency_s": 3.29,
+   "cer_vs_reference": 0.0106,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0 tests/samples.json"
+  },
+  {
+   "sample": "ja_jp-1961__row_000592",
+   "model": "cohere/transcribe-2-nano",
+   "request": {
+    "model": "cohere/transcribe-2-nano",
+    "language": "ja",
+    "input_audio": {
+     "format": "wav",
+     "file": "ja_jp-1961__row_000592.wav"
+    }
+   },
+   "transcript": "社会化の重要性を示すために用いられる最も一般的な方法の一つは、育児放棄、不運、または故意の虐待によって、成長過程で大人によって社会への適応が阻まれた子どもたちの数少ない不幸な事例を取り上げることです。",
+   "official_output": "社会化の重要性を示すために用いられる最も一般的な方法の一つは、育児放棄、不運、または故意の虐待によって、成長過程で大人によって社会への適応が阻まれた子どもたちの数少ない不幸な事例を取り上げることです。",
+   "reference": "社会化の重要性を示すために用いられる最も一般的な方法の1つは 育児放棄 不運 または故意の虐待によって 成長過程で大人によって社会への適応が阻まれた子供たちの数少ない不幸な事例を取りあげることです",
+   "usd": 0.0002059176,
+   "latency_s": 0.67,
+   "cer_vs_reference": 0.0426,
+   "cer_vs_official_output": 0.0,
+   "official_output_source": "CohereLabs/cohere-transcribe-2.0-nano tests/samples.json"
+  }
+ ]
+}
