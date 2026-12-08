@@ -354,3 +354,55 @@ Whisper turbo −0.209 [−0.245, −0.130]、Qwen3-ASR 0.6B −0.282 [−0.370,
 直連與經 OR 的 Grok 差 −0.012~+0.025(方向不一),遠小於對 Scribe 的差距。照 §11.4 先寫好的那一條:
 **「維持 Scribe」從參考級升為「直連、指定 2.0」級**;定案文件不動。附帶:`language=zh` 時同一檔內簡繁混雜。
 細節:`results/openrouter-arms.md` §3b;數字出處 `results/openrouter_gates.json` 的 `gate_a_direct_xai`、`grok_direct_vs_openrouter`。
+
+## 12. 補跑:Cohere Transcribe 2 / Nano(2026-12-08,使用者「跟 Breeze 比呢、中文跟晶晶體也有數字嗎」)
+
+**本節在任何 Cohere 呼叫之前寫死並 commit**;偏離記在 §12.6。
+
+### 12.1 模型與路徑
+
+| arm 前綴 | 模型 | 路徑 | 牌價(OpenRouter,2026-12-08 Cohere 部落格) |
+|---|---|---|---|
+| `ORcoh2` | `cohere/transcribe-2`(2B,Apache 2.0 開權重) | 經 OpenRouter | $0.000025/s = $0.09/hr |
+| `ORcohN` | `cohere/transcribe-2-nano`(450M,同) | 經 OpenRouter | $0.00000833/s = $0.03/hr |
+
+只送 `model`、`language`(`_zh` = `zh`;`_auto` 不送)。**不送詞表**(模型卡明寫不支援自訂詞彙)、不送 `transcript_mode`(預設 verbatim)。
+模型卡讀過的限制:無串流、無講者分離、無自由 prompt、> 35 秒自動切段;短於 4 秒建議指定語言(本輪最短是 20 秒視窗)。
+
+### 12.2 官方樣本基準線(鐵律 7,先跑)
+
+模型 repo 的 `tests/samples.json` 附了 FLEURS 片段、人工參考,以及 Cohere 自己跑出的 verbatim 輸出。
+兩個模型 × 中文 2 段 + 日文 2 段,`language` 指定。**判讀**:經 OpenRouter 的輸出與官方輸出的 CER ≤ 0.05 → 視為託管版本與官方一致;
+否則照實記錄,後面的數字標「託管版本與官方輸出不一致」。
+
+### 12.3 語料:exp5 音檔是重建的,要先過橋
+
+2026-12-08 這個容器沒有 exp5 音檔,原 RSS enclosure 已 404(節目搬到 Firstory)。從新 RSS 抓同三集,
+長度與原本逐秒相同(76:13 / 74:53 / 58:37),同一組位移切片、同一支 `degrade.py`(噪音與 RIR 的 sha256 都對上),
+**但切片 sha256 與 manifest 不同**(重新編碼)。所以既有 arm(含 Breeze `Xbrz_auto`)是在舊位元上量的。
+
+**橋接 arm**:`ORscribe_zh_rb`(exp5 M0/M3 × 6)與 `ZORscribe_zh_rb`(純中文視窗 × 8,依 manifest 從重建的 M0 重切),
+設定與既有 `ORscribe_zh` / `ZORscribe_zh` 完全相同。
+
+**判讀(寫死)**:
+- exp5:`ORscribe_zh_rb` − `ORscribe_zh` 的 pooled 召回差 **絕對值 ≤ 0.02**(既有雜訊尺:同 arm 重跑 0.006、經 OR vs 直連 0.009~0.016)
+- 純中文:`ZORscribe_zh_rb` − `ZORscribe_zh` 的去標點 CER 差 **絕對值 ≤ 0.02**
+- 兩條都成立 → 重建音檔視為等價,Cohere 可以與既有 arm(Breeze、Scribe、Gemma 4 …)並列,表上註明「重建音檔」
+- 不成立 → Cohere **只跟同一份重建音檔上的 `ORscribe_zh_rb` 比**,與 Breeze 的比較標「不可比」(Breeze 需要 GPU 重跑,本容器沒有)
+
+### 12.4 量什麼(描述用,不設 Gate)
+
+- exp5 術語召回(M0 / M3 / pooled)× `_auto` / `_zh`;TER
+- 純中文 20 秒視窗 × 8,`_zh`:原樣 CER 與去標點 CER
+- 配對比較(同一份重建音檔):Cohere − `ORscribe_zh_rb`,段群 bootstrap 95% CI
+- 與 Breeze(`Xbrz_auto` 0.845 / `Zbrz` 0.198)的比較只在 §12.3 過橋時才做,且只報差值,不做 CI(不同音檔位元)
+- 中文結論只限中文;不量日文(exp1 音檔重建腳本這次沒跑,見 §12.6)
+
+### 12.5 花費與保險絲
+
+估計:exp5 2 模型 × 2 設定 × 6 檔 × 300 秒(2 小時)→ 2B $0.09 + Nano $0.03;視窗與官方樣本可忽略;橋接 Scribe $0.06。
+**合計約 $0.2,保險絲沿用 OpenRouter $5(帳本 `results/raw/_v16_ledger.json`,目前 $1.87)**。
+
+### 12.6 偏離紀錄
+
+(執行時填)
