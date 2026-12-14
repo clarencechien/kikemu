@@ -120,7 +120,7 @@ npm run dev          # vite dev(:5173,/api 與 /ws 轉給 8787)
 ```
 
 「開發用 Email 直登」(`POST /api/login`,比對 R2 白名單;bucket 不存在時預設放行
-`clarence.chien@gmail.com`)要**兩道閘門同時成立**才會開:`.dev.vars` 裡設了
+`worker/auth.ts` 的 `DEFAULT_ALLOWLIST`)要**兩道閘門同時成立**才會開:`.dev.vars` 裡設了
 `DEV_LOGIN=1`,而且 host 是 `localhost` / `127.0.0.1`。
 
 > ⚠️ 這裡刻意**不**用「有沒有設 `GOOGLE_CLIENT_ID`」當判準。舊版是那樣寫的,

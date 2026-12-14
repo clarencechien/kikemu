@@ -29,7 +29,7 @@ import { findMode, DEFAULT_MODE, type ModeCode } from './modes';
 import { openGeminiTranscribe, openSpeechmatics, type Upstream } from './upstream';
 import type { Usage } from './quota';
 
-/** `clarence.chien@gmail.com` → `cla…@gmail.com`。日誌裡夠用來辨識,又不是完整 PII。 */
+/** `someone@example.com` → `som…@example.com`。日誌裡夠用來辨識,又不是完整 PII。 */
 export const maskEmail = (e: string) => {
   const at = e.indexOf('@');
   if (at < 1) return '???';
