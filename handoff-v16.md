@@ -440,3 +440,39 @@ Whisper turbo −0.209 [−0.245, −0.130]、Qwen3-ASR 0.6B −0.282 [−0.370,
 
 細節與並列表:`results/openrouter-arms.md` §4c;數字出處 `results/openrouter_gates.json` 的 `cohere_vs`、`matrix`,
 `exp5/results/zh_windows_scores.json`。
+
+## 13. 補跑:Gemini Transcribe 1 批次(2026-12-14,使用者「先跑 Transcribe 1 批次的 exp5 晶晶體跟中文」)
+
+**本節在任何 `gemini-transcribe-1` 呼叫之前寫死並 commit**;偏離記在 §13.5。
+
+### 13.1 模型與請求
+
+- `models/gemini-transcribe-1`(2026-12-10 發表;本專案 key 2026-12-14 查模型清單可用,`generateContent`)。**直連** Gemini API
+- 官方文件(aistudio.google.com/docs/transcribe,2026-12-14 讀):「drop-in upgrade from gemini-3.5-transcribe using the same request schema」
+- 因此請求與既有 `GDtrans_*`(3.5)**逐欄相同**,只換模型字串:`_auto` 不送語言;`_zh` 送 `audioTranscriptionConfig.languageCodes: ["cmn-Hans-CN"]`
+  (官方清單沒有 `cmn-Hant-TW`);**不送**詞表、diarization、wordTimestamp、mode(預設 VERBATIM)、`maxOutputTokens`(與 3.5 那輪一致,才能配對比)
+- arm:`GDtr1_auto` / `GDtr1_zh`(exp5 T1–T3 × M0/M3)、`ZGDtr1_zh`(純中文 20 秒視窗 × 8)
+- 音訊與既有所有 arm 逐位元相同(§12.6:條件檔 sha256 12/12;視窗 8/8)
+
+### 13.2 基準線(鐵律 7)
+
+Google 沒有附官方樣本與預期輸出。改用 Cohere repo 的兩段 FLEURS 中文片段(人工參考在 `tests/samples.json`),
+`gemini-transcribe-1` 與 `gemini-3.5-transcribe` 各跑一次,報 CER(vs 人工參考)。**判讀**:兩段都有非空輸出、CER < 0.3 → 呼叫方式正確,往下跑;
+否則先查請求格式。
+
+### 13.3 量什麼(描述用,不設 Gate)
+
+- exp5 術語召回(M0 / M3 / pooled)、TER;純中文去標點 CER
+- 配對(同一份音訊,段群 bootstrap):Transcribe 1 − 3.5 Transcribe(`GDtrans_*`)、− Scribe 經 OR、− Breeze、− Cohere 2B、− Gemini 3.5 Flash 批次(`Gbat`)
+- **3.5 的兩個失敗形狀還在不在**:空輸出(candidate 沒有 `content`)與重複迴圈(`candidatesTokenCount` > 同 arm 中位數 5 倍)——照實記,空輸出記成空字串計分(與 §9-5 同規則)
+- 字形(簡 / 繁字數)
+
+### 13.4 花費與保險絲
+
+牌價(aistudio.google.com/docs/pricing,2026-12-14 讀,頁面沒標日期):輸入 $1.25 / M token、輸出 $7.50 / M token(≈ $0.19/hr)。
+估計:exp5 12 檔 × 300 秒 = 1 小時 ≈ $0.19;視窗與基準線可忽略;**迴圈的話一格可能到 $0.16**(20k output token × $7.50/M)。
+**保險絲:這一節的 Gemini 花費 $2.00**(帳本 `results/raw/_v16_ledger.json` 的 `gemini_usd`,目前 $1.20 → 超過 $3.20 即停)。
+
+### 13.5 偏離紀錄
+
+(執行時填)
