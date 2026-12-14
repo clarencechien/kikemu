@@ -482,7 +482,7 @@ E4B 的 ASR 劣勢**原樣傳到下游**(0.161 的召回差 → 0.180 的存活�
 ```bash
 cd app
 node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
-  --email clarence.chien@gmail.com \
+  --email you@example.com \
   --wav ../corpus/conditions/sakai06__N0.wav --lang ja --pack <你的包 id>
 ```
 
