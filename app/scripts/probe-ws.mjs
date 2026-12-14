@@ -10,11 +10,12 @@
  *   出不來字 → (b),問題在伺服器這側
  *
  * 用法:
- *   node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
- *        --email you@example.com --wav ../corpus/conditions/hig01_A1__N0.wav [--pack higashiosaka]
- *
- * Google OIDC 已啟用時 /api/login 會 403,改用瀏覽器 DevTools 複製 kk_session:
- *   node scripts/probe-ws.mjs --host … --cookie "kk_session=…" --wav …
+ *   本機(wrangler dev,.dev.vars 有 DEV_LOGIN=1):email 直登,地址要在白名單
+ *     node scripts/probe-ws.mjs --host http://localhost:8787 \
+ *          --email you@example.com --wav ../corpus/conditions/hig01_A1__N0.wav [--pack higashiosaka]
+ *   正式站:/api/login 一律 403(只在本機 + DEV_LOGIN=1 開放,見 worker/index.ts),
+ *   改用瀏覽器 Google 登入後 DevTools 複製的 kk_session:
+ *     node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work --cookie "kk_session=…" --wav …
  */
 import { readFileSync } from 'node:fs';
 import WebSocket from 'ws'; // 需要自訂 header 帶 cookie,Node 全域 WebSocket 不支援
@@ -89,7 +90,7 @@ if (!cookie && email) {
   const m = /kk_session=[^;]+/.exec(setC);
   if (!m) {
     console.error(`登入失敗(${r.status}):${await r.text()}`);
-    console.error('若已啟用 Google 登入,請改用 --cookie "kk_session=…"');
+    console.error('--email 直登只在本機 + DEV_LOGIN=1 時開放;正式站請改用 --cookie "kk_session=…"');
     process.exit(1);
   }
   cookie = m[0];
