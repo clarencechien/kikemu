@@ -317,7 +317,7 @@ npx wrangler r2 object get kikemu-config/vocab/<id>.json --remote --pipe | jq .
 ```bash
 cd app
 node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
-  --cookie "kk_session=…"  `# 從 DevTools 複製;開發登入可改用 --email you@example.com` \
+  --cookie "kk_session=…"  `# 從 DevTools 複製;--email 直登只在本機 + DEV_LOGIN=1 時有效` \
   --wav ../corpus/conditions/hig01_A1__N0.wav --lang ja --pack higashiosaka
 ```
 

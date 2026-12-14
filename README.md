@@ -481,8 +481,13 @@ E4B 的 ASR 劣勢**原樣傳到下游**(0.161 的召回差 → 0.180 的存活�
 
 ```bash
 cd app
-node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
+# 本機(wrangler dev,.dev.vars 有 DEV_LOGIN=1):email 直登,地址要在白名單
+node scripts/probe-ws.mjs --host http://localhost:8787 \
   --email you@example.com \
+  --wav ../corpus/conditions/sakai06__N0.wav --lang ja --pack <你的包 id>
+# 正式站:/api/login 一律 403,改用瀏覽器 Google 登入後 DevTools 複製的 cookie
+node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
+  --cookie "kk_session=…" \
   --wav ../corpus/conditions/sakai06__N0.wav --lang ja --pack <你的包 id>
 ```
 

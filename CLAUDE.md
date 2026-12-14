@@ -69,8 +69,12 @@
 
 ```bash
 cd app && npm run build          # tsc --noEmit ×2 + vite build
-node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
+# 本機(wrangler dev,.dev.vars 有 DEV_LOGIN=1):email 直登,地址要在白名單
+node scripts/probe-ws.mjs --host http://localhost:8787 \
   --email you@example.com --wav ../corpus/conditions/sakai06__N0.wav --lang ja
+# 正式站:/api/login 一律 403,改用瀏覽器 Google 登入後 DevTools 複製的 cookie
+node scripts/probe-ws.mjs --host https://kikemu.ai-apps.work \
+  --cookie "kk_session=…" --wav ../corpus/conditions/sakai06__N0.wav --lang ja
 ```
 
 評測語料就是**迴歸測試基準**(exp1 在這批音檔上拿 0.836)。探針已經抓到過四個真 bug,
