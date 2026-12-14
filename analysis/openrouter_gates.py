@@ -36,7 +36,7 @@ CORPORA = {
              "weighted": False, "gemini": "Abat", "grok": "ORgrok_ja", "scribe": "ORscribe_ja", "direct_scribe": "Sbat_ja_nokt",
              "grok_kt": "ORgrok_ja_kt", "scores": "results/scores.json"},
 }
-EXP5_ARMS = ["ORcoh2", "ORcohN", "XDgrok", "ORgrok", "ORscribe", "GDtrans", "ORqwen17", "ORqwen06", "ORmai2", "ORwhisperT", "ORnemo", "ORgptT", "ORmuse", "ORasm35", "ORasm36"]
+EXP5_ARMS = ["GDtr1", "ORcoh2", "ORcohN", "XDgrok", "ORgrok", "ORscribe", "GDtrans", "ORqwen17", "ORqwen06", "ORmai2", "ORwhisperT", "ORnemo", "ORgptT", "ORmuse", "ORasm35", "ORasm36"]
 GATE_B = ["ORqwen06", "ORqwen17", "ORwhisperT", "ORnemo"]
 
 
@@ -279,6 +279,19 @@ def _gate_b_and_rest(res: dict):
             coh[f"{a}_minus_{ref}_cer_nopunct"] = {"mean_diff": round(statistics.mean(d), 4), "windows_better": sum(x < 0 for x in d),
                                                    "windows_worse": sum(x > 0 for x in d), "n": len(d)}
     res["cohere_vs"] = coh
+    # §13(2026-12-14):Gemini Transcribe 1 配對
+    g1 = {}
+    for a, refs in (("GDtr1_zh", ("GDtrans_zh", "ORscribe_zh", "Xbrz_auto", "ORcoh2_zh", "Gbat")),
+                    ("GDtr1_auto", ("GDtrans_auto", "ORscribe_auto", "Xbrz_auto", "Gbat"))):
+        for ref in refs:
+            t = table_for(c, [a, ref])
+            g1[f"{a}_minus_{ref}"] = {"pooled": diff_ci(rows(t, c["conds"], [a, ref]), a, ref, True),
+                                      "M3": diff_ci(rows(t, ["M3"], [a, ref]), a, ref, True)}
+    for ref in ("ZGDtrans_zh", "Zbrz", "ZORscribe_zh", "ZORcoh2_zh", "Zg"):
+        d = [pw["ZGDtr1_zh"][w] - pw[ref][w] for w in pw[ref]]
+        g1[f"ZGDtr1_zh_minus_{ref}_cer_nopunct"] = {"mean_diff": round(statistics.mean(d), 4), "windows_better": sum(x < 0 for x in d),
+                                                    "windows_worse": sum(x > 0 for x in d), "n": len(d)}
+    res["transcribe1_vs"] = g1
 
 
 if __name__ == "__main__":

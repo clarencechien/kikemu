@@ -1,0 +1,133 @@
+{
+ "note": "handoff-v16 §13.2 基準線:Cohere repo 的 FLEURS 中文片段(人工參考),非 Google 官方樣本",
+ "rows": [
+  {
+   "sample": "cmn_hans_cn-1759__row_000709",
+   "model": "gemini-transcribe-1",
+   "modelVersion": "gemini-transcribe-1",
+   "request": {
+    "generationConfig": {
+     "audioTranscriptionConfig": {
+      "languageCodes": [
+       "cmn-Hans-CN"
+      ]
+     }
+    },
+    "contents": "[audio/wav inline]"
+   },
+   "transcript": "29 岁的马拉·巴拉斯巴拉曼内医生在俄亥俄州辛辛那提市以北约 15 英里的郊区布鲁艾什被发现。他被找到时身穿 T 恤衫和内裤，躺在路边的地上，看上去服用了大量药物。",
+   "reference": "29 岁 的 malar balasubramanian 医 生 在 俄 亥 俄 州 辛 辛 那 提 市 以 北 约 15 英 里 的 郊 区 布 鲁 艾 施 被 发 现 她 被 找 到 时 身 穿 t 恤 衫 和 内 裤 躺 在 路 边 的 地 上 看 上 去 服 用 了 大 量 药 物",
+   "cer_vs_reference": 0.1905,
+   "usage": {
+    "promptTokenCount": 626,
+    "candidatesTokenCount": 66,
+    "totalTokenCount": 692,
+    "promptTokensDetails": [
+     {
+      "modality": "AUDIO",
+      "tokenCount": 626
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "usd": 0.0012775,
+   "latency_s": 1.0
+  },
+  {
+   "sample": "cmn_hans_cn-1759__row_000709",
+   "model": "gemini-3.5-transcribe",
+   "modelVersion": "gemini-3.5-transcribe",
+   "request": {
+    "generationConfig": {
+     "audioTranscriptionConfig": {
+      "languageCodes": [
+       "cmn-Hans-CN"
+      ]
+     }
+    },
+    "contents": "[audio/wav inline]"
+   },
+   "transcript": "29岁的马拉巴拉斯巴拉曼内医生，在俄亥俄州辛辛那提市以北约15英里的郊区布鲁艾什被发现。她被找到时身穿T恤衫和内裤，躺在路边的地上，看上去服用了大量药物。",
+   "reference": "29 岁 的 malar balasubramanian 医 生 在 俄 亥 俄 州 辛 辛 那 提 市 以 北 约 15 英 里 的 郊 区 布 鲁 艾 施 被 发 现 她 被 找 到 时 身 穿 t 恤 衫 和 内 裤 躺 在 路 边 的 地 上 看 上 去 服 用 了 大 量 药 物",
+   "cer_vs_reference": 0.1746,
+   "usage": {
+    "promptTokenCount": 626,
+    "candidatesTokenCount": 63,
+    "totalTokenCount": 689,
+    "promptTokensDetails": [
+     {
+      "modality": "AUDIO",
+      "tokenCount": 626
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "usd": 0.0020080000000000002,
+   "latency_s": 0.85
+  },
+  {
+   "sample": "cmn_hans_cn-1972__row_000562",
+   "model": "gemini-transcribe-1",
+   "modelVersion": "gemini-transcribe-1",
+   "request": {
+    "generationConfig": {
+     "audioTranscriptionConfig": {
+      "languageCodes": [
+       "cmn-Hans-CN"
+      ]
+     }
+    },
+    "contents": "[audio/wav inline]"
+   },
+   "transcript": "很多人认为他们并非恐龙，因为他们有羽毛，会飞。",
+   "reference": "很 多 人 认 为 它 们 并 非 恐 龙 因 为 它 们 有 羽 毛 会 飞",
+   "cer_vs_reference": 0.1,
+   "usage": {
+    "promptTokenCount": 250,
+    "candidatesTokenCount": 16,
+    "totalTokenCount": 266,
+    "promptTokensDetails": [
+     {
+      "modality": "AUDIO",
+      "tokenCount": 250
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "usd": 0.0004325,
+   "latency_s": 0.6
+  },
+  {
+   "sample": "cmn_hans_cn-1972__row_000562",
+   "model": "gemini-3.5-transcribe",
+   "modelVersion": "gemini-3.5-transcribe",
+   "request": {
+    "generationConfig": {
+     "audioTranscriptionConfig": {
+      "languageCodes": [
+       "cmn-Hans-CN"
+      ]
+     }
+    },
+    "contents": "[audio/wav inline]"
+   },
+   "transcript": "很多人认为它们并非恐龙，因为它们有羽毛，会飞。",
+   "reference": "很 多 人 认 为 它 们 并 非 恐 龙 因 为 它 们 有 羽 毛 会 飞",
+   "cer_vs_reference": 0.0,
+   "usage": {
+    "promptTokenCount": 250,
+    "candidatesTokenCount": 16,
+    "totalTokenCount": 266,
+    "promptTokensDetails": [
+     {
+      "modality": "AUDIO",
+      "tokenCount": 250
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "usd": 0.000692,
+   "latency_s": 0.66
+  }
+ ]
+}

@@ -36,7 +36,9 @@ from openrouter_stt import transcribe  # noqa: E402
 LEDGER = ROOT / "results" / "raw" / "_v16_ledger.json"
 FAILURES = ROOT / "results" / "raw" / "_v16_failures.json"
 FUSE_OR_USD = 5.0
-GEMINI_PRICE = (2.00, 12.00)  # $/M in(audio)/ out;pricing 頁 2026-10-01 版
+GEMINI_PRICE = {"gemini-3.5-transcribe": (2.00, 12.00),  # $/M in(audio)/ out;pricing 頁 2026-10-01 版
+                "gemini-transcribe-1": (1.25, 7.50)}     # §13:aistudio.google.com/docs/pricing,2026-12-14 讀
+FUSE_GEMINI_USD = 3.20  # §13.4:既有 $1.20 + 本節 $2.00
 LOCK = threading.Lock()
 
 # arm → (路徑, 模型)
@@ -56,6 +58,7 @@ MODELS = {
     "XDgrok": ("xai", "grok-voice-transcribe-2.0"),  # §11:直連 xAI,明確指定 2.0
     "ORcoh2": ("openrouter", "cohere/transcribe-2"),  # §12(2026-12-08)
     "ORcohN": ("openrouter", "cohere/transcribe-2-nano"),
+    "GDtr1": ("gemini", "gemini-transcribe-1"),  # §13(2026-12-14):請求與 GDtrans 逐欄相同,只換模型
 }
 EXP1_ARMS = ["ORgrok", "ORscribe", "GDtrans", "XDgrok"]
 FUSE_XAI_USD = 1.0
@@ -148,7 +151,7 @@ def add_failure(j: dict, info: dict):
         FAILURES.write_text(json.dumps(F, ensure_ascii=False, indent=1))
 
 
-def gemini_direct(wav: Path, lang_code: str | None, vocab: list[str] | None) -> dict:
+def gemini_direct(wav: Path, lang_code: str | None, vocab: list[str] | None, model: str = "gemini-3.5-transcribe") -> dict:
     body: dict = {"contents": [{"parts": [{"inline_data": {"mime_type": "audio/wav", "data": base64.b64encode(wav.read_bytes()).decode()}}]}]}
     cfg = {}
     if lang_code:
@@ -159,7 +162,7 @@ def gemini_direct(wav: Path, lang_code: str | None, vocab: list[str] | None) -> 
         body["generationConfig"] = {"audioTranscriptionConfig": cfg}
     sent = {k: v for k, v in body.items() if k != "contents"}
     sent["contents"] = "[audio/wav inline]"
-    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-transcribe:generateContent",
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                  data=json.dumps(body).encode(), headers={"x-goog-api-key": os.environ["gemini_key"], "Content-Type": "application/json"})
     t0 = time.time()
     try:
@@ -173,7 +176,8 @@ def gemini_direct(wav: Path, lang_code: str | None, vocab: list[str] | None) -> 
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "status": None, "latency_s": round(time.time() - t0, 2), "request": sent, "error": {"message": str(e)[:300]}}
     u = d.get("usageMetadata", {})
-    usd = u.get("promptTokenCount", 0) / 1e6 * GEMINI_PRICE[0] + (u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)) / 1e6 * GEMINI_PRICE[1]
+    pin, pout = GEMINI_PRICE[model]
+    usd = u.get("promptTokenCount", 0) / 1e6 * pin + (u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)) / 1e6 * pout
     cand = (d.get("candidates") or [{}])[0]
     if "content" not in cand:
         # 2026-10-15 實際發生:candidate 沒有 content(finishReason 非 STOP)。這是缺格,不是空字串
@@ -251,7 +255,9 @@ def run_one(j: dict) -> str:
                "path": "openrouter", "model": model, "request": r["request"], "usage": resp.get("usage"),
                "generation_id": (r.get("headers") or {}).get("X-Generation-Id"), "latency_s": r["latency_s"]}
     else:
-        r = gemini_direct(j["wav"], GEMINI_LANG.get(j["lang"]) if j["lang"] else None, vocab)
+        if ledger()["gemini_usd"] >= FUSE_GEMINI_USD:
+            raise SystemExit(f"ABORT:Gemini 累計 ${ledger()['gemini_usd']:.3f} ≥ 保險絲 ${FUSE_GEMINI_USD}")
+        r = gemini_direct(j["wav"], GEMINI_LANG.get(j["lang"]) if j["lang"] else None, vocab, model)
         if not r["ok"] and r.get("usd"):
             add_ledger(g_usd=r["usd"])  # 沒產出也可能被計費
         if not r["ok"]:
@@ -311,7 +317,8 @@ def main():
     if a.limit:
         todo = todo[: a.limit]
     est_or = sum(wav_seconds(j["wav"]) / 3600 * OR_PRICE_HR[MODELS[j["base"]][1]] for j in todo if MODELS[j["base"]][0] == "openrouter")
-    est_g = sum(wav_seconds(j["wav"]) / 3600 * 0.30 for j in todo if MODELS[j["base"]][0] == "gemini")
+    est_g = sum(wav_seconds(j["wav"]) / 3600 * (0.30 if MODELS[j["base"]][1] == "gemini-3.5-transcribe" else 0.19)
+                for j in todo if MODELS[j["base"]][0] == "gemini")
     est_x = sum(wav_seconds(j["wav"]) / 3600 * XAI_PRICE_HR for j in todo if MODELS[j["base"]][0] == "xai")
     print(f"工作 {len(J)},待跑 {len(todo)};估 OpenRouter ${est_or:.2f} + Gemini 直連 ${est_g:.2f} + xAI 直連 ${est_x:.2f};帳本 {ledger()}")
     if a.dry_run:

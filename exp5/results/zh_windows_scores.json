@@ -1399,6 +1399,62 @@
    "cer": 0.4157,
    "cer_nopunct": 0.3371,
    "len_ratio": 1.281
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_30s",
+   "cer": 0.1683,
+   "cer_nopunct": 0.1089,
+   "len_ratio": 1.099
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_135s",
+   "cer": 0.075,
+   "cer_nopunct": 0.0375,
+   "len_ratio": 1.062
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_155s",
+   "cer": 0.1765,
+   "cer_nopunct": 0.1176,
+   "len_ratio": 1.118
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_175s",
+   "cer": 0.2268,
+   "cer_nopunct": 0.1649,
+   "len_ratio": 1.144
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_220s",
+   "cer": 0.7821,
+   "cer_nopunct": 0.5897,
+   "len_ratio": 1.731
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T2_275s",
+   "cer": 0.0652,
+   "cer_nopunct": 0.0109,
+   "len_ratio": 1.043
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T3_155s",
+   "cer": 0.3673,
+   "cer_nopunct": 0.2755,
+   "len_ratio": 1.122
+  },
+  {
+   "arm": "ZGDtr1_zh",
+   "window": "T3_200s",
+   "cer": 0.3483,
+   "cer_nopunct": 0.2809,
+   "len_ratio": 1.225
   }
  ],
  "summary": {
@@ -1601,6 +1657,14 @@
    "cer_max": 0.9103,
    "cer_nopunct_mean": 0.2344,
    "len_ratio_mean": 1.245
+  },
+  "ZGDtr1_zh": {
+   "label": "Gemini Transcribe 1(直連)",
+   "n": 8,
+   "cer_mean": 0.2762,
+   "cer_max": 0.7821,
+   "cer_nopunct_mean": 0.1983,
+   "len_ratio_mean": 1.193
   }
  }
 }
