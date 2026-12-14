@@ -33,7 +33,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "corpus"
 RAW, WAV, NSRC = CORPUS / "raw", CORPUS / "wav", CORPUS / "noise_src"
-UA = "Mozilla/5.0 (kikemu-eval; private evaluation; contact clarence.chien@gmail.com)"
+UA = "Mozilla/5.0 (kikemu-eval; private evaluation)"  # 不帶聯絡方式(2026-12-14,使用者決定)
 MIT_ZIP = "https://mcdermottlab.mit.edu/Reverb/IRMAudio/Audio.zip"
 DEMAND = ("https://zenodo.org/api/records/1227121/files/PCAFETER_16k.zip/content",
           "99927d148128254141a9417d051510bb")

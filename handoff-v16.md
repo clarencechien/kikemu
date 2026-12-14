@@ -503,3 +503,43 @@ Google 沒有附官方樣本與預期輸出。改用 Cohere repo 的兩段 FLEUR
 輸 Gemini 3.5 Flash 批次 0.160(0 勝 6 負)。
 
 **字形**:`_zh`(`cmn-Hans-CN`)全簡體;`_auto` 簡繁各半(簡 1,323 / 繁 1,216 字)。verbatim 模式但**沒有「呃 / 嗯」**(Cohere 有約 130 個)。
+
+## 14. 補跑:Gemini Transcribe 1 × exp1 日文導覽(2026-12-14,使用者「不留聯絡方式,改腳本後跑日文」)
+
+**本節在任何 exp1 的 Transcribe 1 呼叫之前寫死並 commit**;偏離記在 §14.5。
+
+### 14.1 音檔
+
+`scripts/rebuild_exp1_audio.py` 與 `scripts/fetch.py` 的 User-Agent 拿掉聯絡 email(使用者決定;之前被本環境的隱私規則擋下)。
+重建後:腳本自己的指紋(時長 + 各條件 RMS 4 位小數)30/30 相符,**而且 30 個條件檔的 sha256 與先前 arm 記錄的 `audio_sha256` 30/30 相同**
+→ 與所有既有 exp1 arm 逐位元同一份音訊。
+
+### 14.2 Arm(請求與 `GDtrans_*` 的 exp1 三格逐欄相同,只換模型)
+
+| arm | 送出 |
+|---|---|
+| `GDtr1_auto` | 不送語言 |
+| `GDtr1_ja` | `languageCodes: ["ja-JP"]` |
+| `GDtr1_ja_kt` | 同上 + `customVocabulary` = 場景包 `corpus/dict/speechmatics_vocab.json[domain]` 全部(142 / 166 / 149 條,上限 1,000) |
+
+6 段 × N0–N4。計分 `scripts/score.py`(67 個專名,`recall_tolerant`)。
+
+### 14.3 比什麼(描述用;段群 bootstrap,6 群)
+
+- **主比較**:`GDtr1_ja_kt` − `Cbplus`(SM **批次** + 完整詞表 + 假名,與產線同家同詞表;批次對批次)
+- 另報:− `Cplus`(**產線**:SM 即時 + 詞表;批次 vs 即時,不同介面,只當參考)、− `GDtrans_ja_kt`(3.5,同請求配對)、
+  − `Sbat_ja_full`(Scribe 直連 + 166 條)、− `Abat`(Gemini 3.5 Flash 批次,無詞表);以及詞表的槓桿 `GDtr1_ja_kt` − `GDtr1_ja`
+- 吵雜條件 N3 單獨列
+- 3.5 的失敗形狀(空輸出、迴圈)照 §13.3 同規則記
+
+**對產品的意思(先寫好)**:產品要的是**即時**,本輪是批次,不換任何東西。
+`GDtr1_ja_kt` − `Cbplus` 的 CI 下界 > 0 → 值得另開一輪量 `gemini-transcribe-live-1` 即時推流對 SM;
+否則記錄現象,即時那輪的優先度不提高。
+
+### 14.4 花費
+
+exp1 30 檔 × 3 設定 = 2.19 小時 × ≈ $0.21/hr ≈ **$0.46**;保險絲沿用 §13.4(Gemini 累計 $3.20,目前 $1.42)。
+
+### 14.5 偏離紀錄
+
+(執行時填)
