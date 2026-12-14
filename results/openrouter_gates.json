@@ -1289,6 +1289,39 @@
    }
   },
   "exp1": {
+   "GDtr1_auto": {
+    "N0": 0.8358,
+    "N1": 0.8657,
+    "N2": 0.6866,
+    "N3": 0.4925,
+    "N4": 0.791,
+    "pooled": 0.7343,
+    "cer_mean": 0.1513,
+    "cer_median": 0.1051,
+    "files": 30
+   },
+   "GDtr1_ja": {
+    "N0": 0.8507,
+    "N1": 0.806,
+    "N2": 0.6866,
+    "N3": 0.403,
+    "N4": 0.8209,
+    "pooled": 0.7134,
+    "cer_mean": 0.1638,
+    "cer_median": 0.1099,
+    "files": 30
+   },
+   "GDtr1_ja_kt": {
+    "N0": 0.9104,
+    "N1": 0.8507,
+    "N2": 0.7612,
+    "N3": 0.5522,
+    "N4": 0.8806,
+    "pooled": 0.791,
+    "cer_mean": 0.1433,
+    "cer_median": 0.0975,
+    "files": 30
+   },
    "XDgrok_auto": {
     "N0": 0.597,
     "N1": 0.6269,
@@ -1430,6 +1463,39 @@
     "pooled": 0.8,
     "cer_mean": 0.1244,
     "cer_median": 0.0986,
+    "files": 30
+   },
+   "Sbat_ja_full": {
+    "N0": 0.8657,
+    "N1": 0.8955,
+    "N2": 0.8209,
+    "N3": 0.6567,
+    "N4": 0.8806,
+    "pooled": 0.8239,
+    "cer_mean": 0.1261,
+    "cer_median": 0.0909,
+    "files": 30
+   },
+   "Cbplus": {
+    "N0": 0.8657,
+    "N1": 0.8358,
+    "N2": 0.8209,
+    "N3": 0.597,
+    "N4": 0.8358,
+    "pooled": 0.791,
+    "cer_mean": 0.1475,
+    "cer_median": 0.1203,
+    "files": 30
+   },
+   "Cplus": {
+    "N0": 0.8358,
+    "N1": 0.8358,
+    "N2": 0.806,
+    "N3": 0.6269,
+    "N4": 0.8507,
+    "pooled": 0.791,
+    "cer_mean": 0.1462,
+    "cer_median": 0.123,
     "files": 30
    }
   }
@@ -1925,6 +1991,208 @@
    "windows_better": 0,
    "windows_worse": 6,
    "n": 8
+  }
+ },
+ "transcribe1_exp1_vs": {
+  "GDtr1_ja_kt_minus_Cbplus": {
+   "pooled": {
+    "diff": 0.0,
+    "ci95": [
+     -0.059,
+     0.0548
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.0448,
+    "ci95": [
+     -0.1818,
+     0.1096
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_kt_minus_Cplus": {
+   "pooled": {
+    "diff": 0.0,
+    "ci95": [
+     -0.0556,
+     0.0538
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.0746,
+    "ci95": [
+     -0.1688,
+     0.0405
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_kt_minus_GDtrans_ja_kt": {
+   "pooled": {
+    "diff": -0.0149,
+    "ci95": [
+     -0.0652,
+     0.0351
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.0149,
+    "ci95": [
+     -0.0896,
+     0.058
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_kt_minus_Sbat_ja_full": {
+   "pooled": {
+    "diff": -0.0328,
+    "ci95": [
+     -0.09,
+     0.032
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.1045,
+    "ci95": [
+     -0.2462,
+     0.0312
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_kt_minus_Abat": {
+   "pooled": {
+    "diff": -0.0358,
+    "ci95": [
+     -0.0769,
+     0.0151
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.0149,
+    "ci95": [
+     -0.1642,
+     0.1452
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_kt_minus_GDtr1_ja": {
+   "pooled": {
+    "diff": 0.0776,
+    "ci95": [
+     0.0308,
+     0.1448
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": 0.1493,
+    "ci95": [
+     0.0152,
+     0.2903
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_minus_GDtrans_ja": {
+   "pooled": {
+    "diff": 0.0299,
+    "ci95": [
+     0.003,
+     0.0535
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": 0.0149,
+    "ci95": [
+     -0.1556,
+     0.2239
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_auto_minus_GDtrans_auto": {
+   "pooled": {
+    "diff": 0.1015,
+    "ci95": [
+     0.0385,
+     0.1613
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": 0.1045,
+    "ci95": [
+     -0.0597,
+     0.2881
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_minus_Abat": {
+   "pooled": {
+    "diff": -0.1134,
+    "ci95": [
+     -0.1579,
+     -0.0735
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.1642,
+    "ci95": [
+     -0.2381,
+     -0.0656
+    ],
+    "clusters": 6,
+    "items": 67
+   }
+  },
+  "GDtr1_ja_minus_ORscribe_ja": {
+   "pooled": {
+    "diff": -0.0299,
+    "ci95": [
+     -0.1222,
+     0.0293
+    ],
+    "clusters": 6,
+    "items": 335
+   },
+   "N3": {
+    "diff": -0.1045,
+    "ci95": [
+     -0.2105,
+     0.0
+    ],
+    "clusters": 6,
+    "items": 67
+   }
   }
  }
 }

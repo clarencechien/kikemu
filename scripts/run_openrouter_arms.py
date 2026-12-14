@@ -60,7 +60,7 @@ MODELS = {
     "ORcohN": ("openrouter", "cohere/transcribe-2-nano"),
     "GDtr1": ("gemini", "gemini-transcribe-1"),  # §13(2026-12-14):請求與 GDtrans 逐欄相同,只換模型
 }
-EXP1_ARMS = ["ORgrok", "ORscribe", "GDtrans", "XDgrok"]
+EXP1_ARMS = ["ORgrok", "ORscribe", "GDtrans", "XDgrok", "GDtr1"]
 FUSE_XAI_USD = 1.0
 XAI_PRICE_HR = 0.10  # 批次牌價(任務書 §1;回應不含金額 → 用 duration 換算)
 GEMINI_LANG = {"zh": "cmn-Hans-CN", "ja": "ja-JP"}

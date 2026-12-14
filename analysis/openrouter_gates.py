@@ -222,8 +222,8 @@ def _gate_b_and_rest(res: dict):
     mats = {}
     for name, c, arms, err in (
         ("exp5", CORPORA["exp5"], [f"{a}_{s}" for a in EXP5_ARMS for s in ("auto", "zh")] + ["Gbat", "Sbat_bi"], "ter"),
-        ("exp1", CORPORA["exp1"], [f"{a}_{s}" for a in ("XDgrok", "ORgrok", "ORscribe", "GDtrans") for s in ("auto", "ja", "ja_kt")]
-         + ["Abat", "Sbat_ja"], "cer"),
+        ("exp1", CORPORA["exp1"], [f"{a}_{s}" for a in ("GDtr1", "XDgrok", "ORgrok", "ORscribe", "GDtrans") for s in ("auto", "ja", "ja_kt")]
+         + ["Abat", "Sbat_ja", "Sbat_ja_full", "Cbplus", "Cplus"], "cer"),
     ):
         t = table_for(c, arms)
         sc = [r for r in json.loads((ROOT / c["scores"]).read_text()) if r["cond"] in c["conds"]]
@@ -292,6 +292,16 @@ def _gate_b_and_rest(res: dict):
         g1[f"ZGDtr1_zh_minus_{ref}_cer_nopunct"] = {"mean_diff": round(statistics.mean(d), 4), "windows_better": sum(x < 0 for x in d),
                                                     "windows_worse": sum(x > 0 for x in d), "n": len(d)}
     res["transcribe1_vs"] = g1
+    # §14(2026-12-14):Transcribe 1 × exp1 日文
+    c1 = CORPORA["exp1"]
+    j1 = {}
+    for a, ref in (("GDtr1_ja_kt", "Cbplus"), ("GDtr1_ja_kt", "Cplus"), ("GDtr1_ja_kt", "GDtrans_ja_kt"), ("GDtr1_ja_kt", "Sbat_ja_full"),
+                   ("GDtr1_ja_kt", "Abat"), ("GDtr1_ja_kt", "GDtr1_ja"), ("GDtr1_ja", "GDtrans_ja"), ("GDtr1_auto", "GDtrans_auto"),
+                   ("GDtr1_ja", "Abat"), ("GDtr1_ja", "ORscribe_ja")):
+        t = table_for(c1, [a, ref])
+        j1[f"{a}_minus_{ref}"] = {"pooled": diff_ci(rows(t, c1["conds"], [a, ref]), a, ref, False),
+                                  "N3": diff_ci(rows(t, ["N3"], [a, ref]), a, ref, False)}
+    res["transcribe1_exp1_vs"] = j1
 
 
 if __name__ == "__main__":
