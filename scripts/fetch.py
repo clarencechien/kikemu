@@ -18,7 +18,7 @@ CORPUS = ROOT / "corpus"
 RAW = CORPUS / "raw"
 PAGES = CORPUS / "pages"
 
-UA = "Mozilla/5.0 (kikemu-eval; private evaluation; contact clarence.chien@gmail.com)"
+UA = "Mozilla/5.0 (kikemu-eval; private evaluation)"  # 不帶聯絡方式(2026-12-14,使用者決定)
 BASE = "https://osaka-info.jp/local_journey/audio-travel/"
 DELAY_S = 3.0
 

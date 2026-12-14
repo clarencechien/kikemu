@@ -36,7 +36,7 @@ CORPORA = {
              "weighted": False, "gemini": "Abat", "grok": "ORgrok_ja", "scribe": "ORscribe_ja", "direct_scribe": "Sbat_ja_nokt",
              "grok_kt": "ORgrok_ja_kt", "scores": "results/scores.json"},
 }
-EXP5_ARMS = ["XDgrok", "ORgrok", "ORscribe", "GDtrans", "ORqwen17", "ORqwen06", "ORmai2", "ORwhisperT", "ORnemo", "ORgptT", "ORmuse", "ORasm35", "ORasm36"]
+EXP5_ARMS = ["GDtr1", "ORcoh2", "ORcohN", "XDgrok", "ORgrok", "ORscribe", "GDtrans", "ORqwen17", "ORqwen06", "ORmai2", "ORwhisperT", "ORnemo", "ORgptT", "ORmuse", "ORasm35", "ORasm36"]
 GATE_B = ["ORqwen06", "ORqwen17", "ORwhisperT", "ORnemo"]
 
 
@@ -222,8 +222,8 @@ def _gate_b_and_rest(res: dict):
     mats = {}
     for name, c, arms, err in (
         ("exp5", CORPORA["exp5"], [f"{a}_{s}" for a in EXP5_ARMS for s in ("auto", "zh")] + ["Gbat", "Sbat_bi"], "ter"),
-        ("exp1", CORPORA["exp1"], [f"{a}_{s}" for a in ("XDgrok", "ORgrok", "ORscribe", "GDtrans") for s in ("auto", "ja", "ja_kt")]
-         + ["Abat", "Sbat_ja"], "cer"),
+        ("exp1", CORPORA["exp1"], [f"{a}_{s}" for a in ("GDtr1", "XDgrok", "ORgrok", "ORscribe", "GDtrans") for s in ("auto", "ja", "ja_kt")]
+         + ["Abat", "Sbat_ja", "Sbat_ja_full", "Cbplus", "Cplus"], "cer"),
     ):
         t = table_for(c, arms)
         sc = [r for r in json.loads((ROOT / c["scores"]).read_text()) if r["cond"] in c["conds"]]
@@ -261,6 +261,47 @@ def _gate_b_and_rest(res: dict):
                                  "ter_mean_without_T1_M3": round(statistics.mean(v for k, v in tt["GDtrans_auto"].items()
                                                                                 if k != ("T1", "M3")), 4)}
     res["gdtrans_sensitivity"] = sens
+    # §12(2026-12-08):Cohere vs Breeze / Scribe。音檔與既有 arm 逐位元相同(conditions sha256 12/12),所以可以配對
+    c = CORPORA["exp5"]
+    coh = {}
+    for a in ("ORcoh2_zh", "ORcohN_zh", "ORcoh2_auto", "ORcohN_auto"):
+        for ref in ("Xbrz_auto", "ORscribe_zh", "Gbat"):
+            t = table_for(c, [a, ref])
+            coh[f"{a}_minus_{ref}"] = {"pooled": diff_ci(rows(t, c["conds"], [a, ref]), a, ref, True),
+                                        "M3": diff_ci(rows(t, ["M3"], [a, ref]), a, ref, True)}
+    zw = json.loads((ROOT / "exp5/results/zh_windows_scores.json").read_text())["per_window"]
+    pw = defaultdict(dict)
+    for r in zw:
+        pw[r["arm"]][r["window"]] = r["cer_nopunct"]
+    for a in ("ZORcoh2_zh", "ZORcohN_zh"):
+        for ref in ("Zbrz", "ZORscribe_zh"):
+            d = [pw[a][w] - pw[ref][w] for w in pw[ref]]
+            coh[f"{a}_minus_{ref}_cer_nopunct"] = {"mean_diff": round(statistics.mean(d), 4), "windows_better": sum(x < 0 for x in d),
+                                                   "windows_worse": sum(x > 0 for x in d), "n": len(d)}
+    res["cohere_vs"] = coh
+    # §13(2026-12-14):Gemini Transcribe 1 配對
+    g1 = {}
+    for a, refs in (("GDtr1_zh", ("GDtrans_zh", "ORscribe_zh", "Xbrz_auto", "ORcoh2_zh", "Gbat")),
+                    ("GDtr1_auto", ("GDtrans_auto", "ORscribe_auto", "Xbrz_auto", "Gbat"))):
+        for ref in refs:
+            t = table_for(c, [a, ref])
+            g1[f"{a}_minus_{ref}"] = {"pooled": diff_ci(rows(t, c["conds"], [a, ref]), a, ref, True),
+                                      "M3": diff_ci(rows(t, ["M3"], [a, ref]), a, ref, True)}
+    for ref in ("ZGDtrans_zh", "Zbrz", "ZORscribe_zh", "ZORcoh2_zh", "Zg"):
+        d = [pw["ZGDtr1_zh"][w] - pw[ref][w] for w in pw[ref]]
+        g1[f"ZGDtr1_zh_minus_{ref}_cer_nopunct"] = {"mean_diff": round(statistics.mean(d), 4), "windows_better": sum(x < 0 for x in d),
+                                                    "windows_worse": sum(x > 0 for x in d), "n": len(d)}
+    res["transcribe1_vs"] = g1
+    # §14(2026-12-14):Transcribe 1 × exp1 日文
+    c1 = CORPORA["exp1"]
+    j1 = {}
+    for a, ref in (("GDtr1_ja_kt", "Cbplus"), ("GDtr1_ja_kt", "Cplus"), ("GDtr1_ja_kt", "GDtrans_ja_kt"), ("GDtr1_ja_kt", "Sbat_ja_full"),
+                   ("GDtr1_ja_kt", "Abat"), ("GDtr1_ja_kt", "GDtr1_ja"), ("GDtr1_ja", "GDtrans_ja"), ("GDtr1_auto", "GDtrans_auto"),
+                   ("GDtr1_ja", "Abat"), ("GDtr1_ja", "ORscribe_ja")):
+        t = table_for(c1, [a, ref])
+        j1[f"{a}_minus_{ref}"] = {"pooled": diff_ci(rows(t, c1["conds"], [a, ref]), a, ref, False),
+                                  "N3": diff_ci(rows(t, ["N3"], [a, ref]), a, ref, False)}
+    res["transcribe1_exp1_vs"] = j1
 
 
 if __name__ == "__main__":

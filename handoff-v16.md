@@ -354,3 +354,216 @@ Whisper turbo −0.209 [−0.245, −0.130]、Qwen3-ASR 0.6B −0.282 [−0.370,
 直連與經 OR 的 Grok 差 −0.012~+0.025(方向不一),遠小於對 Scribe 的差距。照 §11.4 先寫好的那一條:
 **「維持 Scribe」從參考級升為「直連、指定 2.0」級**;定案文件不動。附帶:`language=zh` 時同一檔內簡繁混雜。
 細節:`results/openrouter-arms.md` §3b;數字出處 `results/openrouter_gates.json` 的 `gate_a_direct_xai`、`grok_direct_vs_openrouter`。
+
+## 12. 補跑:Cohere Transcribe 2 / Nano(2026-12-08,使用者「跟 Breeze 比呢、中文跟晶晶體也有數字嗎」)
+
+**本節在任何 Cohere 呼叫之前寫死並 commit**;偏離記在 §12.6。
+
+### 12.1 模型與路徑
+
+| arm 前綴 | 模型 | 路徑 | 牌價(OpenRouter,2026-12-08 Cohere 部落格) |
+|---|---|---|---|
+| `ORcoh2` | `cohere/transcribe-2`(2B,Apache 2.0 開權重) | 經 OpenRouter | $0.000025/s = $0.09/hr |
+| `ORcohN` | `cohere/transcribe-2-nano`(450M,同) | 經 OpenRouter | $0.00000833/s = $0.03/hr |
+
+只送 `model`、`language`(`_zh` = `zh`;`_auto` 不送)。**不送詞表**(模型卡明寫不支援自訂詞彙)、不送 `transcript_mode`(預設 verbatim)。
+模型卡讀過的限制:無串流、無講者分離、無自由 prompt、> 35 秒自動切段;短於 4 秒建議指定語言(本輪最短是 20 秒視窗)。
+
+### 12.2 官方樣本基準線(鐵律 7,先跑)
+
+模型 repo 的 `tests/samples.json` 附了 FLEURS 片段、人工參考,以及 Cohere 自己跑出的 verbatim 輸出。
+兩個模型 × 中文 2 段 + 日文 2 段,`language` 指定。**判讀**:經 OpenRouter 的輸出與官方輸出的 CER ≤ 0.05 → 視為託管版本與官方一致;
+否則照實記錄,後面的數字標「託管版本與官方輸出不一致」。
+
+### 12.3 語料:exp5 音檔是重建的,要先過橋
+
+2026-12-08 這個容器沒有 exp5 音檔,原 RSS enclosure 已 404(節目搬到 Firstory)。從新 RSS 抓同三集,
+長度與原本逐秒相同(76:13 / 74:53 / 58:37),同一組位移切片、同一支 `degrade.py`(噪音與 RIR 的 sha256 都對上),
+**但切片 sha256 與 manifest 不同**(重新編碼)。所以既有 arm(含 Breeze `Xbrz_auto`)是在舊位元上量的。
+
+**橋接 arm**:`ORscribe_zh_rb`(exp5 M0/M3 × 6)與 `ZORscribe_zh_rb`(純中文視窗 × 8,依 manifest 從重建的 M0 重切),
+設定與既有 `ORscribe_zh` / `ZORscribe_zh` 完全相同。
+
+**判讀(寫死)**:
+- exp5:`ORscribe_zh_rb` − `ORscribe_zh` 的 pooled 召回差 **絕對值 ≤ 0.02**(既有雜訊尺:同 arm 重跑 0.006、經 OR vs 直連 0.009~0.016)
+- 純中文:`ZORscribe_zh_rb` − `ZORscribe_zh` 的去標點 CER 差 **絕對值 ≤ 0.02**
+- 兩條都成立 → 重建音檔視為等價,Cohere 可以與既有 arm(Breeze、Scribe、Gemma 4 …)並列,表上註明「重建音檔」
+- 不成立 → Cohere **只跟同一份重建音檔上的 `ORscribe_zh_rb` 比**,與 Breeze 的比較標「不可比」(Breeze 需要 GPU 重跑,本容器沒有)
+
+### 12.4 量什麼(描述用,不設 Gate)
+
+- exp5 術語召回(M0 / M3 / pooled)× `_auto` / `_zh`;TER
+- 純中文 20 秒視窗 × 8,`_zh`:原樣 CER 與去標點 CER
+- 配對比較(同一份重建音檔):Cohere − `ORscribe_zh_rb`,段群 bootstrap 95% CI
+- 與 Breeze(`Xbrz_auto` 0.845 / `Zbrz` 0.198)的比較只在 §12.3 過橋時才做,且只報差值,不做 CI(不同音檔位元)
+- 中文結論只限中文;不量日文(exp1 音檔重建腳本這次沒跑,見 §12.6)
+
+### 12.5 花費與保險絲
+
+估計:exp5 2 模型 × 2 設定 × 6 檔 × 300 秒(2 小時)→ 2B $0.09 + Nano $0.03;視窗與官方樣本可忽略;橋接 Scribe $0.06。
+**合計約 $0.2,保險絲沿用 OpenRouter $5(帳本 `results/raw/_v16_ledger.json`,目前 $1.87)**。
+
+### 12.6 偏離紀錄
+
+1. **§12.3 的前提是錯的 → 橋接沒跑**:重建後比對 `exp5/corpus/audio_manifest.json`,**12 個條件檔(M0–M3)sha256 全部相符**,
+   8 個純中文視窗也 8/8 相符。切片 sha256 不同只是 WAV 標頭(ffmpeg 版本字串 `Lavf63.1.102`、ID3 標籤),音訊樣本完全相同。
+   所有 arm 吃的都是條件檔 → **Cohere 與既有 arm(含 Breeze)是同一份音訊**,可以直接配對比較(含 CI)。橋接 arm 因此不跑(省 $0.06),
+   橋接 job 留在 runner 裡(`--exp exp5_bridge`)但沒有執行
+2. **官方樣本第一次比錯對象**:Nano 先拿 2B repo 的官方輸出比(CER 0.06~0.22),發現後改用 Nano 自己 repo 的 `tests/samples.json` → 8/8 CER 0.0。
+   判讀在改正後才做。轉寫原文在 `results/raw/_v16_cohere_baseline.json`,比對欄位只留改正後的值(錯的那次只記在這裡)
+3. **OpenRouter key 額度**:第一次嘗試時 key 的總上限 $10 已用滿(403;本帳本只記 ≈ $2.1,其餘不在本帳本)。使用者調到 $20 後才開跑,
+   任何 Cohere 呼叫都在 §12 commit 之後
+4. **exp1(日文)沒重建**:那支下載腳本的 User-Agent 含聯絡 email,被本環境的隱私規則擋下,本輪不量日文(§12.4 已預寫)
+
+### 12.7 結果(2026-12-08,OpenRouter $0.127,40 + 8 次呼叫全成功)
+
+**官方樣本基準線**:2B 與 Nano 經 OpenRouter 的輸出與 Cohere 官方輸出**逐字相同**(中文 2 + 日文 2,CER 0.0 × 8)→ 託管版本與官方一致。
+
+**晶晶體(exp5 術語召回,同一份音訊配對,3 段群 bootstrap)**:
+
+| arm | M0 | M3 | 全部 | TER |
+|---|---|---|---|---|
+| Scribe v2 經 OR(`ORscribe_zh`) | 0.949 | 0.911 | 0.930 | 0.149 |
+| **Cohere Transcribe 2(`ORcoh2_zh`)** | 0.861 | **0.835** | **0.848** | **0.144** |
+| Breeze ASR 25(`Xbrz_auto`) | 0.880 | 0.810 | 0.845 | — |
+| Cohere Transcribe 2 Nano(`ORcohN_zh`) | 0.741 | 0.677 | 0.709 | 0.189 |
+
+- 2B − Breeze:+0.003 [−0.056, +0.074](M3 +0.025 [−0.037, +0.111])→ **量不出差別**
+- 2B − Scribe:−0.082 [−0.130, −0.019] → 確定輸
+- Nano − Breeze:−0.136 [−0.241, +0.037];Nano − Scribe:−0.222 [−0.315, −0.056]
+- `_auto` 與 `_zh` 差 ≤ 0.013
+
+**純中文(20 秒視窗 × 8,去標點 CER)**:2B **0.223**、Nano **0.234**;Breeze 0.198、Scribe 經 OR 0.206。
+2B 對 Breeze 逐窗 1 勝 6 負、Nano 0 勝 7 負(平均差 +0.025 / +0.037)。
+
+**字形**:2B 與 Nano 輸出**全簡體**(4 組合計繁體 0 字),verbatim 模式保留「呃 / 嗯」(每組約 125~135 個)。
+
+細節與並列表:`results/openrouter-arms.md` §4c;數字出處 `results/openrouter_gates.json` 的 `cohere_vs`、`matrix`,
+`exp5/results/zh_windows_scores.json`。
+
+## 13. 補跑:Gemini Transcribe 1 批次(2026-12-14,使用者「先跑 Transcribe 1 批次的 exp5 晶晶體跟中文」)
+
+**本節在任何 `gemini-transcribe-1` 呼叫之前寫死並 commit**;偏離記在 §13.5。
+
+### 13.1 模型與請求
+
+- `models/gemini-transcribe-1`(2026-12-10 發表;本專案 key 2026-12-14 查模型清單可用,`generateContent`)。**直連** Gemini API
+- 官方文件(aistudio.google.com/docs/transcribe,2026-12-14 讀):「drop-in upgrade from gemini-3.5-transcribe using the same request schema」
+- 因此請求與既有 `GDtrans_*`(3.5)**逐欄相同**,只換模型字串:`_auto` 不送語言;`_zh` 送 `audioTranscriptionConfig.languageCodes: ["cmn-Hans-CN"]`
+  (官方清單沒有 `cmn-Hant-TW`);**不送**詞表、diarization、wordTimestamp、mode(預設 VERBATIM)、`maxOutputTokens`(與 3.5 那輪一致,才能配對比)
+- arm:`GDtr1_auto` / `GDtr1_zh`(exp5 T1–T3 × M0/M3)、`ZGDtr1_zh`(純中文 20 秒視窗 × 8)
+- 音訊與既有所有 arm 逐位元相同(§12.6:條件檔 sha256 12/12;視窗 8/8)
+
+### 13.2 基準線(鐵律 7)
+
+Google 沒有附官方樣本與預期輸出。改用 Cohere repo 的兩段 FLEURS 中文片段(人工參考在 `tests/samples.json`),
+`gemini-transcribe-1` 與 `gemini-3.5-transcribe` 各跑一次,報 CER(vs 人工參考)。**判讀**:兩段都有非空輸出、CER < 0.3 → 呼叫方式正確,往下跑;
+否則先查請求格式。
+
+### 13.3 量什麼(描述用,不設 Gate)
+
+- exp5 術語召回(M0 / M3 / pooled)、TER;純中文去標點 CER
+- 配對(同一份音訊,段群 bootstrap):Transcribe 1 − 3.5 Transcribe(`GDtrans_*`)、− Scribe 經 OR、− Breeze、− Cohere 2B、− Gemini 3.5 Flash 批次(`Gbat`)
+- **3.5 的兩個失敗形狀還在不在**:空輸出(candidate 沒有 `content`)與重複迴圈(`candidatesTokenCount` > 同 arm 中位數 5 倍)——照實記,空輸出記成空字串計分(與 §9-5 同規則)
+- 字形(簡 / 繁字數)
+
+### 13.4 花費與保險絲
+
+牌價(aistudio.google.com/docs/pricing,2026-12-14 讀,頁面沒標日期):輸入 $1.25 / M token、輸出 $7.50 / M token(≈ $0.19/hr)。
+估計:exp5 12 檔 × 300 秒 = 1 小時 ≈ $0.19;視窗與基準線可忽略;**迴圈的話一格可能到 $0.16**(20k output token × $7.50/M)。
+**保險絲:這一節的 Gemini 花費 $2.00**(帳本 `results/raw/_v16_ledger.json` 的 `gemini_usd`,目前 $1.20 → 超過 $3.20 即停)。
+
+### 13.5 偏離紀錄
+
+1. 無。基準線兩段都過(Transcribe 1 CER 0.19 / 0.10;3.5 是 0.17 / 0.00),20 次呼叫全成功,0 缺格、0 重試;既有 arm 計分 0 變動
+   (exp5 343 列、純中文 summary)。花費 $0.216(+ 基準線 $0.004)
+
+### 13.6 結果(2026-12-14)
+
+**3.5 的兩個失敗形狀這次都沒出現**:0 空輸出;輸出 961~1,117 token / 5 分鐘檔(3.5 那格迴圈是 20,676)。只有 12 檔,不代表已修好。
+
+**晶晶體(exp5 術語召回,同一份音訊配對,3 段群 bootstrap)**:
+
+| arm | M0 | M3 | 全部 | TER |
+|---|---|---|---|---|
+| Scribe v2 經 OR(`ORscribe_zh`) | 0.949 | 0.911 | 0.930 | 0.149 |
+| **Gemini Transcribe 1(`GDtr1_auto`)** | 0.956 | 0.842 | **0.899** | **0.129** |
+| **Gemini Transcribe 1(`GDtr1_zh`)** | 0.956 | 0.829 | **0.892** | 0.143 |
+| Gemini 3.5 Flash 批次(`Gbat`) | 0.987 | 0.816 | 0.902 | 0.122 |
+| Gemini 3.5 Transcribe(`GDtrans_zh`) | 0.930 | 0.797 | 0.864 | 0.155 |
+| Cohere Transcribe 2(`ORcoh2_zh`) | 0.861 | 0.835 | 0.848 | 0.144 |
+| Breeze ASR 25(`Xbrz_auto`) | 0.880 | 0.810 | 0.845 | — |
+
+- Transcribe 1 − 3.5 Transcribe:`_zh` +0.029 [0.000, +0.111];`_auto` +0.196 [+0.019, +0.284](3.5 的 auto 有那格迴圈)
+- − Scribe:`_zh` **−0.038 [−0.074, −0.024]**(M3 −0.082);`_auto` −0.013 [−0.037, +0.037](含 0)
+- − Breeze:`_zh` +0.048 [0.000, +0.063];`_auto` +0.054 [+0.037, +0.058]
+- − Gemini 3.5 Flash 批次:−0.010 [−0.148, +0.029](量不出差別)
+
+**純中文(去標點 CER)**:Transcribe 1 **0.198**——與 Breeze 0.198 打平(逐窗 4 勝 4 負)、勝 Scribe 經 OR(6 勝 2 負)、勝 Cohere 2B(6 勝 1 負),
+輸 Gemini 3.5 Flash 批次 0.160(0 勝 6 負)。
+
+**字形**:`_zh`(`cmn-Hans-CN`)全簡體;`_auto` 簡繁各半(簡 1,323 / 繁 1,216 字)。verbatim 模式但**沒有「呃 / 嗯」**(Cohere 有約 130 個)。
+
+## 14. 補跑:Gemini Transcribe 1 × exp1 日文導覽(2026-12-14,使用者「不留聯絡方式,改腳本後跑日文」)
+
+**本節在任何 exp1 的 Transcribe 1 呼叫之前寫死並 commit**;偏離記在 §14.5。
+
+### 14.1 音檔
+
+`scripts/rebuild_exp1_audio.py` 與 `scripts/fetch.py` 的 User-Agent 拿掉聯絡 email(使用者決定;之前被本環境的隱私規則擋下)。
+重建後:腳本自己的指紋(時長 + 各條件 RMS 4 位小數)30/30 相符,**而且 30 個條件檔的 sha256 與先前 arm 記錄的 `audio_sha256` 30/30 相同**
+→ 與所有既有 exp1 arm 逐位元同一份音訊。
+
+### 14.2 Arm(請求與 `GDtrans_*` 的 exp1 三格逐欄相同,只換模型)
+
+| arm | 送出 |
+|---|---|
+| `GDtr1_auto` | 不送語言 |
+| `GDtr1_ja` | `languageCodes: ["ja-JP"]` |
+| `GDtr1_ja_kt` | 同上 + `customVocabulary` = 場景包 `corpus/dict/speechmatics_vocab.json[domain]` 全部(142 / 166 / 149 條,上限 1,000) |
+
+6 段 × N0–N4。計分 `scripts/score.py`(67 個專名,`recall_tolerant`)。
+
+### 14.3 比什麼(描述用;段群 bootstrap,6 群)
+
+- **主比較**:`GDtr1_ja_kt` − `Cbplus`(SM **批次** + 完整詞表 + 假名,與產線同家同詞表;批次對批次)
+- 另報:− `Cplus`(**產線**:SM 即時 + 詞表;批次 vs 即時,不同介面,只當參考)、− `GDtrans_ja_kt`(3.5,同請求配對)、
+  − `Sbat_ja_full`(Scribe 直連 + 166 條)、− `Abat`(Gemini 3.5 Flash 批次,無詞表);以及詞表的槓桿 `GDtr1_ja_kt` − `GDtr1_ja`
+- 吵雜條件 N3 單獨列
+- 3.5 的失敗形狀(空輸出、迴圈)照 §13.3 同規則記
+
+**對產品的意思(先寫好)**:產品要的是**即時**,本輪是批次,不換任何東西。
+`GDtr1_ja_kt` − `Cbplus` 的 CI 下界 > 0 → 值得另開一輪量 `gemini-transcribe-live-1` 即時推流對 SM;
+否則記錄現象,即時那輪的優先度不提高。
+
+### 14.4 花費
+
+exp1 30 檔 × 3 設定 = 2.19 小時 × ≈ $0.21/hr ≈ **$0.46**;保險絲沿用 §13.4(Gemini 累計 $3.20,目前 $1.42)。
+
+### 14.5 偏離紀錄
+
+1. 無。90 次全成功、0 缺格、0 重試;0 空輸出、0 迴圈(輸出 token / 音訊秒中位數 2.5,沒有超過 5 倍的檔);既有 exp1 arm 計分 0 變動(1,142 列)。花費 $0.40
+
+### 14.6 結果(2026-12-14)
+
+| arm | N0 | N1 | N2 | **N3** | N4 | **全部** |
+|---|---|---|---|---|---|---|
+| Gemini 3.5 Flash 批次,無詞表(`Abat`) | 0.940 | 0.896 | 0.836 | 0.567 | 0.896 | **0.827** |
+| Scribe 直連 + 166 條(`Sbat_ja_full`) | 0.866 | 0.896 | 0.821 | **0.657** | 0.881 | **0.824** |
+| Gemini 3.5 Transcribe + 詞表(`GDtrans_ja_kt`) | 0.896 | 0.910 | 0.776 | 0.567 | 0.881 | 0.806 |
+| **Gemini Transcribe 1 + 詞表(`GDtr1_ja_kt`)** | 0.910 | 0.851 | 0.761 | 0.552 | 0.881 | **0.791** |
+| SM 批次 + 詞表(`Cbplus`) | 0.866 | 0.836 | 0.821 | 0.597 | 0.836 | 0.791 |
+| **產線** SM 即時 + 詞表(`Cplus`) | 0.836 | 0.836 | 0.806 | 0.627 | 0.851 | 0.791 |
+| Gemini Transcribe 1(`GDtr1_auto`) | 0.836 | 0.866 | 0.687 | 0.493 | 0.791 | 0.734 |
+| Gemini Transcribe 1(`GDtr1_ja`) | 0.851 | 0.806 | 0.687 | 0.403 | 0.821 | 0.713 |
+
+配對差(6 段群 bootstrap):
+- **主比較 `GDtr1_ja_kt` − `Cbplus`:0.000 [−0.059, +0.055]**(N3 −0.045 [−0.182, +0.110])→ 量不出差別
+- − `Cplus`(產線,批次 vs 即時):0.000 [−0.056, +0.054](N3 −0.075)
+- − `GDtrans_ja_kt`(3.5 同請求):−0.015 [−0.065, +0.035] → 帶詞表時**沒有比 3.5 好**
+- 不帶詞表時比 3.5 好:`_ja` +0.030 [+0.003, +0.054];`_auto` +0.102 [+0.039, +0.161](3.5 的 auto 有兩格空輸出)
+- 詞表槓桿 `GDtr1_ja_kt` − `GDtr1_ja`:**+0.078 [+0.031, +0.145]**(N3 +0.149)
+- − `Sbat_ja_full`:−0.033 [−0.090, +0.032](N3 −0.105);− `Abat`:−0.036 [−0.077, +0.015]
+
+**照 §14.3 先寫好的那一條**:主比較 CI 下界 ≤ 0 → **不提高** `gemini-transcribe-live-1` 即時那一輪的優先度;產品不動。
+附帶現象:日文專名上,**沒有詞表的通用 LLM(`Abat` 0.827)仍高於帶詞表的專用轉寫模型**(Transcribe 1 0.791)。
